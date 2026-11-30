@@ -89,7 +89,7 @@ def write_summary(path, groups, last_n):
         diff = f'{np.mean(finals["td3_bc"]) - np.mean(finals["fbrc"]):+.1f}' if all(finals.values()) else '-'
         lines.append(f'| {task} | {mixture(frac)} | {" | ".join(cells)} | {diff} |')
     text = '\n'.join(lines) + '\n'
-    with open(path, 'w') as f:
+    with open(path, 'w', encoding='utf-8') as f:  # Windows would default to cp1252, which has no '−'
         f.write(text)
     print(text)
 
@@ -113,17 +113,20 @@ def plot_learning_curves(path, groups):
 
 
 def plot_score_vs_mixture(path, groups):
-    fig, ax = plt.subplots(figsize=(5, 3.8))
-    for algo, label in LABELS.items():
-        points = [(100 * (1 - frac), [r['final'] for r in by_algo[algo]])
-                  for (_, frac), by_algo in groups.items() if algo in by_algo]
-        x = [p[0] for p in points]
-        ax.errorbar(x, [np.mean(f) for _, f in points], yerr=[np.std(f) for _, f in points],
-                    marker='o', capsize=4, color=COLORS[algo], label=label)
-        ax.set_xticks(x)
-    ax.set(xlabel='Random transitions in dataset (%)', ylabel='Normalized score (final evaluations)')
-    ax.grid(alpha=0.3)
-    ax.legend(fontsize=8)
+    tasks = sorted({task for task, _ in groups})
+    fig, axes = plt.subplots(1, len(tasks), figsize=(5 * len(tasks), 3.8), squeeze=False)
+    for ax, task in zip(axes[0], tasks):
+        for algo, label in LABELS.items():
+            points = [(100 * (1 - frac), [r['final'] for r in by_algo[algo]])
+                      for (t, frac), by_algo in groups.items() if t == task and algo in by_algo]
+            x = [p[0] for p in points]
+            ax.errorbar(x, [np.mean(f) for _, f in points], yerr=[np.std(f) for _, f in points],
+                        marker='o', capsize=4, color=COLORS[algo], label=label)
+            ax.set_xticks(x)
+        ax.set(title=task, xlabel='Random transitions in dataset (%)')
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8)
+    axes[0][0].set_ylabel('Normalized score (final evaluations)')
     fig.tight_layout()
     fig.savefig(path, dpi=150)
 
