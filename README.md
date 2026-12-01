@@ -174,6 +174,21 @@ python run_logged_td3.py --task_name hopper-expert-v2 --expert_frac 0.75 --seed 
 (10 episodes each). Pass `--eval_interval 5000` to every run (`src/run.sh` does), otherwise "final 10 evaluations"
 covers the last 100k instead of the last 50k updates.
 
+### Paper setup (Table 7) and the TD3+BC walker2d follow-up
+
+`src/run_paper_table7.sh` runs the setup of Table 7 in Fujimoto & Gu (2021): both algorithms on the 50/50
+random/expert mixture of the -v0 datasets (walker2d, hopper, halfcheetah), 5 seeds, evaluated every 5000 updates.
+`TASKS`, `ALGOS`, `SEEDS` and `FRACS` select a subset; runs already completed in `SAVE_DIR` (default `results/full`)
+are skipped. The paper used MuJoCo 1.50; this environment uses 2.1, which the script cannot change.
+
+TD3+BC on walker2d 50/50 scored 1.3 ± 1.1 (3 seeds) against the paper's 28.8 ± 23.4, while all other results,
+Fisher-BRC included, matched. `src/run_td3_walker_followup.sh` checks this without replacing any existing run:
+an expert-only control (`expert_frac=1.0`, paper Table 2: 105.7 ± 2.7) and seeds 3–4 of the mixture (about 5 h):
+
+```bash
+bash src/run_td3_walker_followup.sh
+```
+
 ## Analyzing results
 
 `src/analyze_results.py` follows the paper's protocol (Table 2 / Table 7): a run's score is the mean normalized score
