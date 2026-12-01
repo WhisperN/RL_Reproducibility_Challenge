@@ -37,4 +37,6 @@ python -m pip install --no-cache-dir "setuptools==80.10.2" wheel
 python -m pip install --no-cache-dir -r "$SRC/../requirements.txt" "tensorflow[and-cuda]==2.15.1" \
     --extra-index-url https://download.pytorch.org/whl/cu118
 
-python -c "import mujoco_py"    # compiles mujoco-py once
+# Compiles mujoco-py once. conda-forge's GCC >= 14 turns incompatible pointer types in mujoco-py's generated cymj.c
+# into errors; -fpermissive makes them warnings again, -std=gnu17 avoids GCC 15's C23 default.
+CC="$CC -fpermissive -std=gnu17" python -c "import mujoco_py"
