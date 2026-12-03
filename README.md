@@ -189,6 +189,18 @@ an expert-only control (`expert_frac=1.0`, paper Table 2: 105.7 ± 2.7) and seed
 bash src/run_td3_walker_followup.sh
 ```
 
+### Original TD3+BC code on the mixture
+
+To rule out our port as the cause of the walker2d divergence, `src/run_original_td3bc.sh` runs the authors' code
+(`src/td3_bc_original/`, unmodified copy of sfujim/TD3_BC @ `8791ad7`) on the same walker2d 50/50 mixture.
+`src/run_original_td3bc.py` only swaps `main.py`'s dataset for `dataset_split.mix_datasets(...)` and logs the critic's
+Q-values to `q_log_<env>_<seed>.csv`, without touching the training's random streams. Results (scores every 5000 steps
+as `.npy`, Q log, and a final-score line in the output) go to `src/results/original_td3bc/expert_frac=<f>/results/`:
+
+```bash
+PUSH=1 bash src/run_original_td3bc.sh      # seeds 0 and 1, about 1 h each
+```
+
 ## Analyzing results
 
 `src/analyze_results.py` follows the paper's protocol (Table 2 / Table 7): a run's score is the mean normalized score
