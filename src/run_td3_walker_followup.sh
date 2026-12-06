@@ -6,7 +6,8 @@
 #      Separates "the mixture breaks TD3+BC" from "our setup breaks TD3+BC on walker2d".
 #   2. Seeds 3 and 4 of the 50/50 mixture, bringing TD3+BC to the paper's 5 seeds (0-2 are skipped as completed).
 #
-#   bash src/run_td3_walker_followup.sh        # about 5 runs x 1 h, results in src/results/full
+#   bash src/run_td3_walker_followup.sh         # about 5 runs x 1 h, results in src/results/full
+#   PUSH=1 bash src/run_td3_walker_followup.sh  # also git commit + push each finished run (Renku sessions can vanish)
 #
 # Then, from src/:  python analyze_results.py results/full --out results/full/analysis
 set -euo pipefail

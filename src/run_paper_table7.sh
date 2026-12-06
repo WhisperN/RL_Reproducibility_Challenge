@@ -9,6 +9,7 @@
 #   FRACS=1.0 TASKS=walker2d ALGOS=td3_bc bash src/run_paper_table7.sh
 #                                                         # sanity check: expert data only (paper Table 2:
 #                                                         # walker2d-expert-v0, TD3+BC 105.7 +- 2.7)
+#   PUSH=1 bash src/run_paper_table7.sh                 # git commit + push after every finished run
 #   SAVE_DIR=results/trial bash src/run_paper_table7.sh --num_updates 10000   # trial; flags go to every run
 #
 # Runs already completed in SAVE_DIR are skipped, so seeds 0-2 of hopper/walker2d from run_*_experiments.sh are reused.
@@ -50,6 +51,13 @@ for task in ${TASKS:-walker2d hopper halfcheetah}; do
                     --save_dir "$SAVE_DIR" \
                     ${extra[@]+"${extra[@]}"} \
                     "$@"
+                # PUSH=1: commit and push each finished run, so it survives the session disappearing.
+                if [ "${PUSH:-0}" = 1 ]; then
+                    git add -f "$SAVE_DIR/results/$name" "$SAVE_DIR/tb/$name" &&
+                        git commit -q -m "Results: $name" &&
+                        git pull -q --rebase && git push -q &&
+                        echo "== pushed $name" || echo "== WARNING: could not push $name, results are only local"
+                fi
             done
         done
     done

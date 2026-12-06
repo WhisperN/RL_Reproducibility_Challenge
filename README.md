@@ -198,8 +198,12 @@ Q-values to `q_log_<env>_<seed>.csv`, without touching the training's random str
 as `.npy`, Q log, and a final-score line in the output) go to `src/results/original_td3bc/expert_frac=<f>/results/`:
 
 ```bash
-PUSH=1 bash src/run_original_td3bc.sh      # seeds 0 and 1, about 1 h each
+PUSH=1 bash src/run_original_td3bc.sh      # seeds 0-4, about 1 h each
 ```
+
+Completed seeds (those with a `done_<env>_<seed>` marker) are skipped; an interrupted seed restarts from scratch.
+Seed 0 is complete; seed 1 stopped at 665k of 1M steps, so the command above reruns seed 1 and adds seeds 2-4
+(about 4 h), giving 5 seeds to compare with our port's 5.
 
 ## Analyzing results
 
