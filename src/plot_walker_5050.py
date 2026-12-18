@@ -37,10 +37,10 @@ def read_events(path, tag='evaluation/returns'):
     return curve
 
 
-def load_tb_runs(results_dir, algo):
+def load_tb_runs(results_dir, algo, frac=FRAC):
     """{seed: (steps, scores)} for our TD3+BC port or Fisher-BRC."""
     runs = {}
-    for run_dir in glob.glob(os.path.join(results_dir, f'{algo}_{TASK}_seed=*_expert_frac={FRAC}')):
+    for run_dir in glob.glob(os.path.join(results_dir, f'{algo}_{TASK}_seed=*_expert_frac={frac}')):
         seed = int(re.search(r'seed=(\d+)', run_dir)[1])
         curve = {}
         for path in sorted(glob.glob(os.path.join(run_dir, 'events.out.tfevents.*'))):
@@ -50,10 +50,10 @@ def load_tb_runs(results_dir, algo):
     return runs
 
 
-def load_original_runs(original_dir, eval_freq):
+def load_original_runs(original_dir, eval_freq, frac=FRAC):
     """{seed: (steps, scores)} for the original TD3+BC code (.npy of D4RL scores every eval_freq steps)."""
     runs = {}
-    for path in glob.glob(os.path.join(original_dir, f'expert_frac={FRAC}', 'results', f'TD3_BC_{TASK}_*.npy')):
+    for path in glob.glob(os.path.join(original_dir, f'expert_frac={frac}', 'results', f'TD3_BC_{TASK}_*.npy')):
         seed = int(re.search(r'_(\d+)\.npy$', path)[1])
         scores = np.load(path)
         runs[seed] = (eval_freq * np.arange(1, len(scores) + 1), scores)
